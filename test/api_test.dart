@@ -97,54 +97,92 @@ void main() {
   });
 
   group('ApiService Dio Mock Tests', () {
-    test(
-      'getProducts berhasil mem-parsing list produk dari respons 200',
-      () async {
-        final dio = Dio();
-        dio.interceptors.add(
-          InterceptorsWrapper(
-            onRequest: (options, handler) {
-              return handler.resolve(
-                Response(
-                  requestOptions: options,
-                  statusCode: 200,
-                  data: {
-                    'products': [
-                      {
-                        'id': 1,
-                        'title': 'Kopi Kapal Api',
-                        'price': 3500.0,
-                        'stock': 50,
-                        'category': 'beverages',
-                      },
-                      {
-                        'id': 2,
-                        'title': 'Teh Celup',
-                        'price': 6000.0,
-                        'stock': 30,
-                        'category': 'beverages',
-                      },
-                    ],
-                    'total': 2,
-                    'skip': 0,
-                    'limit': 30,
-                  },
-                ),
-              );
-            },
-          ),
-        );
+    test('getProducts berhasil mem-parsing list produk dari respons 200', () async {
+      final dio = Dio();
+      String? requestedPath;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requestedPath = options.path;
+            return handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: {
+                  'products': [
+                    {
+                      'id': 1,
+                      'title': 'Nescafe Coffee',
+                      'price': 7.99,
+                      'stock': 50,
+                      //penyesuaian kategori produk groceries warung dari bevarages menjadi groceries karena
+                      //kopi termasuk minuman secara umum. Namun, pada endpoint DummyJSON /products/category/groceries,
+                      //produk Nescafe Coffee memang dikategorikan oleh API sebagai groceries. Karena test tersebut meniru
+                      //respons endpoint itu, nilai groceries membuat mock-nya lebih sesuai dengan data API sebenarnya.
+                      //Perlu dibedaka category di test adalah field data produk, bukan kategori filter yang dipakai.
+                      //Jadi beverages tidak otomatis merusak test, tetapi menjadi kurang akurat sebagai tiruan respons DummyJSON.
+                      'category': 'groceries',
+                    },
+                    {
+                      'id': 2,
+                      'title': 'Rice',
+                      'price': 5.99,
+                      'stock': 30,
+                      'category': 'groceries',
+                    },
+                    {
+                      'id': 3,
+                      'title': 'Apple',
+                      'price': 1.99,
+                      'stock': 8,
+                      'category': 'groceries',
+                    },
+                    {
+                      'id': 4,
+                      'title': 'Cat Food',
+                      'price': 8.99,
+                      'stock': 46,
+                      'category': 'groceries',
+                    },
+                  ],
+                  'total': 4,
+                  'skip': 0,
+                  'limit': 100,
+                },
+              ),
+            );
+          },
+        ),
+      );
 
-        final apiService = ApiService(dio: dio);
-        final products = await apiService.getProducts();
+      final apiService = ApiService(dio: dio);
+      final products = await apiService.getProducts();
 
-        expect(products.length, 2);
-        expect(products[0].id, 1);
-        expect(products[0].title, 'Kopi Kapal Api');
-        expect(products[1].id, 2);
-        expect(products[1].title, 'Teh Celup');
-      },
-    );
+      expect(requestedPath, '/products/category/groceries');
+      expect(products.length, 33);
+      expect(products.where((product) => product.id < 0), hasLength(31));
+      final localProducts = products.where((product) => product.id < 0);
+      expect(
+        localProducts.every(
+          (product) =>
+              product.thumbnail.startsWith('https://') &&
+              product.images.isNotEmpty &&
+              product.images.first.startsWith('https://'),
+        ),
+        isTrue,
+      );
+      expect(products[0].id, 1);
+      expect(products[0].title, 'Kopi Nescafe');
+      expect(products[1].id, 2);
+      expect(products[1].title, 'Beras');
+      final localSugar = await apiService.getProductById(-1003);
+      final localNoodles = await apiService.getProductById(-1005);
+      expect(localSugar.title, 'Gula Pasir 1 kg');
+      expect(localSugar.description, contains('Gambar hanya ilustrasi.'));
+      expect(localSugar.thumbnail, contains('/honey-jar/thumbnail.webp'));
+      expect(localSugar.images, hasLength(1));
+      expect(localNoodles.title, 'Mi Instan Goreng');
+    });
 
     test('getProductById berhasil mengambil detail produk', () async {
       final dio = Dio();
@@ -267,7 +305,7 @@ void main() {
                 statusCode: 200,
                 data: {
                   'products': [
-                    {'id': 1, 'title': 'Susu UHT 1L', 'price': 18000.0},
+                    {'id': 1, 'title': 'Milk', 'price': 3.49},
                   ],
                 },
               ),
@@ -286,8 +324,8 @@ void main() {
       expect(provider.state, ApiViewState.loaded);
       expect(provider.isLoaded, isTrue);
       expect(provider.isLoading, isFalse);
-      expect(provider.products.length, 1);
-      expect(provider.products.first.title, 'Susu UHT 1L');
+      expect(provider.products.length, 32);
+      expect(provider.products.first.title, 'Susu');
       expect(provider.errorMessage, isNull);
     });
 
@@ -362,7 +400,7 @@ void main() {
                 statusCode: 200,
                 data: {
                   'products': [
-                    {'id': 1, 'title': 'Barang $requestCount'},
+                    {'id': 1, 'title': 'Rice'},
                   ],
                 },
               ),
@@ -393,14 +431,14 @@ void main() {
         dio.interceptors.add(
           InterceptorsWrapper(
             onRequest: (options, handler) {
-              if (options.path == '/products') {
+              if (options.path == '/products/category/groceries') {
                 return handler.resolve(
                   Response(
                     requestOptions: options,
                     statusCode: 200,
                     data: {
                       'products': [
-                        {'id': 10, 'title': 'Biskuit Roma', 'price': 8500.0},
+                        {'id': 10, 'title': 'Rice', 'price': 5.99},
                       ],
                     },
                   ),
@@ -412,9 +450,9 @@ void main() {
                     statusCode: 200,
                     data: {
                       'id': 10,
-                      'title': 'Biskuit Roma',
-                      'price': 8500.0,
-                      'description': 'Biskuit kelapa renyah',
+                      'title': 'Rice',
+                      'price': 5.99,
+                      'description': 'Long-grain rice',
                     },
                   ),
                 );
@@ -439,12 +477,12 @@ void main() {
 
         // 1. Muat produk
         await provider.fetchProducts();
-        expect(provider.products.length, 1);
+        expect(provider.products.length, 32);
 
         // 2. Muat detail produk id 10 berhasil
         final detail = await provider.fetchProductDetail(10);
         expect(detail, isNotNull);
-        expect(provider.selectedProduct?.description, 'Biskuit kelapa renyah');
+        expect(provider.selectedProduct?.description, 'Long-grain rice');
         expect(provider.detailState, ApiViewState.loaded);
 
         // 3. Muat detail produk id 999 gagal 404
@@ -454,8 +492,8 @@ void main() {
         expect(provider.detailErrorMessage, isNotNull);
 
         // 4. PENTING: Daftar produk sebelumnya tetap utuh tidak terhapus
-        expect(provider.products.length, 1);
-        expect(provider.products.first.title, 'Biskuit Roma');
+        expect(provider.products.length, 32);
+        expect(provider.products.first.title, 'Beras');
       },
     );
   });

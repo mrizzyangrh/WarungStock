@@ -45,7 +45,9 @@ Dio _createMockDio({
                   },
             ),
           );
-        } else if (options.path == '/products') {
+
+        //penyesuaian kategori produk groceries warung
+        } else if (options.path == '/products/category/groceries') {
           return handler.resolve(
             Response(
               requestOptions: options,

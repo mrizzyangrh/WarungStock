@@ -5,7 +5,7 @@ import '../../providers/api_provider.dart';
 import '../../widgets/product_card.dart';
 import 'product_detail_screen.dart';
 
-/// Halaman katalog produk grosir eksternal dari DummyJSON.
+/// Halaman katalog bahan pangan contoh dari kategori groceries DummyJSON.
 class ProductListScreen extends StatefulWidget {
   final ValueChanged<ProductModel>? onProductTap;
 
@@ -38,7 +38,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             Icon(Icons.inventory_2_outlined),
             SizedBox(width: 8),
             Text(
-              'Katalog Produk Grosir',
+              'Katalog Bahan Sembako',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
@@ -74,7 +74,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
             Text(
-              'Memuat katalog produk grosir...',
+              'Memuat katalog bahan sembako...',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -149,7 +149,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Katalog Produk Kosong',
+                'Katalog Bahan Sembako Kosong',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -183,19 +183,28 @@ class _ProductListScreenState extends State<ProductListScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Daftar Produk (${apiProvider.products.length} barang)',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  'Daftar Bahan Sembako (${apiProvider.products.length} barang)',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              Text(
-                'Sumber: DummyJSON API',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: Colors.teal.shade700,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Sumber: DummyJSON + data contoh lokal',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.teal.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

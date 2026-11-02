@@ -1,6 +1,6 @@
 # WarungStock — Sistem Manajemen Inventaris Warung
 
-Aplikasi web modern berbasis **Flutter Web** untuk pencatatan dan pengelolaan stok barang warung secara real-time, terisolasi per akun pemilik warung, serta terintegrasi dengan katalog referensi produk grosir eksternal.
+Aplikasi web modern berbasis **Flutter Web** untuk pencatatan dan pengelolaan stok barang warung secara real-time, terisolasi per akun pemilik warung, serta terintegrasi dengan katalog contoh bahan pangan eksternal.
 
 Proyek ini disusun untuk memenuhi tugas **Ujian Tengah Semester (UTS) Pengembangan Aplikasi Mobile (PMP)**.
 
@@ -15,7 +15,7 @@ Proyek ini disusun untuk memenuhi tugas **Ujian Tengah Semester (UTS) Pengembang
 1. **Autentikasi Pengguna Mandiri:** Pendaftaran akun baru, masuk, dan keluar dengan penanganan status sesi yang aman via Firebase Authentication.
 2. **Manajemen Stok Real-Time (Cloud Firestore CRUD):** Tambah barang baru, pembaruan informasi barang, penghapusan stok, dan pemantauan daftar barang secara instan melalui reactive stream.
 3. **Isolasi Data Multi-Tenant (Per UID):** Setiap pengguna hanya memiliki akses penuh terhadap data inventaris miliknya sendiri pada path `users/{uid}/items/{itemId}`.
-4. **Katalog Produk Grosir Eksternal (DummyJSON REST API):** Eksplorasi katalog produk grosir lengkap dengan sistem paginasi referensi, pencarian, dan visualisasi kartu produk modern.
+4. **Katalog Bahan Sembako:** Menggabungkan item pangan terpilih dari DummyJSON `groceries` dengan 31 item demo lokal agar katalog berisi lebih dari 30 produk. Item demo lokal—termasuk gula dan mi instan—bukan data pemasok atau harga pasar terverifikasi.
 5. **Detail Produk & Galeri:** Informasi rincian barang grosir, galeri gambar interaktif, kalkulasi harga diskon, rating, dan stok produk eksternal.
 6. **State Management Lengkap (5 ViewState):** Penanganan status antarmuka yang menyeluruh mencakup kondisi `initial`, `loading`, `loaded`, `empty`, dan `error` dengan mekanisme _retry_ pemulihan mandiri.
 
@@ -32,7 +32,7 @@ Proyek ini disusun untuk memenuhi tugas **Ujian Tengah Semester (UTS) Pengembang
 - **REST API Client:**
   - **Dio (^5.11.1):** Klien HTTP tangguh untuk komunikasi data dengan REST API DummyJSON, dilengkapi konfigurasi timeout, interseptor, dan pemetaan exception.
 - **Sumber Data Eksternal:**
-  - **DummyJSON REST API (`https://dummyjson.com`):** Layanan API publik sebagai referensi katalog produk grosir pihak ketiga.
+  - **DummyJSON REST API (`https://dummyjson.com/products/category/groceries`):** Layanan API publik untuk data contoh produk kategori groceries.
 
 ---
 
@@ -69,7 +69,7 @@ Pembagian tanggung jawab teknis mengacu pada spesifikasi rubrik tugas UTS PMP:
 
 ### Anggota 3: Dio REST API + loading/error/empty + Future vs Stream
 
-- Mengonfigurasi klien `Dio` pada `ApiService` dengan Base URL DummyJSON, timeout 10 detik, dan pemetaan lengkap `DioExceptionType`.
+- Mengonfigurasi klien `Dio` pada `ApiService` dengan Base URL DummyJSON, timeout koneksi 20 detik, timeout respons 30 detik, serta pemetaan `DioExceptionType`.
 - Merancang `ProductModel` untuk parsing katalog dan detail produk DummyJSON.
 - Mengembangkan `ApiProvider` dengan pengelolaan status terpisah antara daftar produk (`_state`) dan detail produk (`_detailState`).
 - Membangun antarmuka `ProductListScreen`, `ProductDetailScreen`, dan `ProductCard` yang responsif.
@@ -98,9 +98,9 @@ Pembagian tanggung jawab teknis mengacu pada spesifikasi rubrik tugas UTS PMP:
 - **Sinkronisasi Real-Time:** Daftar barang diperbarui otomatis secara instan tanpa perlu memuat ulang peramban.
 - **Isolasi Data Pengguna:** Barang milik pemilik warung A tidak dapat dilihat maupun dimodifikasi oleh pemilik warung B.
 
-### 3. Modul Katalog Produk Grosir Eksternal (`lib/screens/products/`)
+### 3. Modul Katalog Bahan Sembako (`lib/screens/products/`)
 
-- **Katalog Produk:** Grid produk responsif dari DummyJSON dengan informasi nama produk, harga, kategori, rating, dan stok.
+- **Katalog Bahan Pangan:** Grid responsif dari DummyJSON; API service menerjemahkan beberapa produk seperti air, telur, beras, minyak goreng, susu, dan kopi serta menyaring produk yang tidak relevan.
 - **Rincian Produk:** Halaman detail dengan galeri gambar multi-tampilan, persentase diskon, kalkulasi harga asli, serta deskripsi lengkap.
 - **Mode Baca Saja (Read-Only):** Klien Dio hanya menjalankan metode HTTP `GET` tanpa operasi penulisan ke server DummyJSON.
 - **Penanganan Kesalahan & Pemulihan:** Jika koneksi terputus atau server lambat, antarmuka menyediakan tombol coba lagi (_retry_).
@@ -279,9 +279,9 @@ Direktori penyimpanan aset tangkapan layar tersedia di `docs/screenshots/`.
 | :-------------------------------------------------------------------------: | :-------------------------------------------------------------------: |
 | _(Screenshot Placeholder: `docs/screenshots/03_home_inventory_screen.png`)_ | _(Screenshot Placeholder: `docs/screenshots/04_add_item_dialog.png`)_ |
 
-### 3. Katalog & Detail Produk Grosir (DummyJSON REST API)
+### 3. Katalog & Detail Bahan Pangan (DummyJSON REST API)
 
-|                            Katalog Produk Grosir                             |                           Detail & Galeri Produk                            |
+|                            Katalog Bahan Sembako                             |                           Detail & Galeri Produk                            |
 | :--------------------------------------------------------------------------: | :-------------------------------------------------------------------------: |
 | _(Screenshot Placeholder: `docs/screenshots/05_product_catalog_screen.png`)_ | _(Screenshot Placeholder: `docs/screenshots/06_product_detail_screen.png`)_ |
 

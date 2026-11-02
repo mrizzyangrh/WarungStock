@@ -127,7 +127,7 @@ UI berinteraksi dengan Provider. Provider mengelola state dan memanggil service.
 
 1. ProductListScreen meminta daftar produk melalui ApiProvider.
 1. ApiProvider mengatur state loading dan memanggil ApiService.
-1. ApiService menggunakan Dio untuk GET https://dummyjson.com/products.
+1. ApiService menggunakan Dio untuk GET https://dummyjson.com/products/category/groceries. Endpoint ini mengembalikan data contoh kategori groceries, bukan katalog toko sembako Indonesia yang diverifikasi.
 1. JSON diubah menjadi ProductModel.
 1. ApiProvider menyimpan daftar produk dan mengubah state menjadi loaded atau empty.
 1. Saat pengguna memilih produk, aplikasi membuka ProductDetailScreen dan mengambil detail melalui endpoint GET /products/{id}.
@@ -207,7 +207,7 @@ Data inventaris disimpan pada subkoleksi per pengguna dengan pola users/{uid}/it
 
 ## 7.3 REST API dan Dio
 
-ApiService menggunakan Dio untuk melakukan permintaan GET ke DummyJSON. ApiProvider mengelola daftar dan detail produk serta state pemuatan, keberhasilan, data kosong, dan kegagalan. Fitur retry memberi kesempatan pengguna mengulangi permintaan setelah gangguan jaringan.
+ApiService menggunakan Dio untuk meminta kategori groceries DummyJSON. Produk API yang dikenali diterjemahkan ke nama Indonesia; katalog kemudian ditambah 31 item demo lokal agar jumlahnya lebih dari 30. Contoh seperti gula pasir dan mi instan berasal dari data lokal, bukan respons API. Nama, stok, dan harga item demo hanya ilustrasi, bukan data pemasok terverifikasi. ApiProvider mengelola daftar dan detail produk serta state pemuatan, keberhasilan, data kosong, dan kegagalan. Batas waktu koneksi adalah 20 detik dan waktu respons 30 detik. Fitur retry memberi kesempatan pengguna mengulangi permintaan setelah gangguan jaringan.
 
 
 ## 7.4 Future dan Stream
