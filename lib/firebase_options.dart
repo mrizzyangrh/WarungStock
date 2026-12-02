@@ -21,15 +21,9 @@ class DefaultFirebaseOptions {
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for android - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -60,5 +54,21 @@ class DefaultFirebaseOptions {
     authDomain: 'warungstock-uts.firebaseapp.com',
     storageBucket: 'warungstock-uts.firebasestorage.app',
     measurementId: 'G-R9STWMGNBD',
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyAlnBWf-AYO78dOv58oFCfz1_BMpXkfTXg',
+    appId: '1:228239172795:android:4fdb008cdd7cb7c9a6f59e',
+    messagingSenderId: '228239172795',
+    projectId: 'warungstock-uts',
+    storageBucket: 'warungstock-uts.firebasestorage.app',
+  );
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyBzSqtEkWTQevZZG_wxxin66yepuWZSfcg',
+    appId: '1:228239172795:ios:3ac746c44d11c312a6f59e',
+    messagingSenderId: '228239172795',
+    projectId: 'warungstock-uts',
+    storageBucket: 'warungstock-uts.firebasestorage.app',
+    iosBundleId: 'com.example.warungStock',
   );
 }

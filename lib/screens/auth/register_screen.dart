@@ -34,97 +34,175 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _passwordController.text,
     );
 
-    // Jika registrasi berhasil dan layar register ada di atas stack, pop agar AuthGate menampilkan HomeScreen
     if (success && mounted && Navigator.canPop(context)) {
       Navigator.pop(context);
     }
   }
 
+  InputDecoration _buildInputDecoration({
+    required String hintText,
+    required IconData prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(
+        color: Color(0xFF4B5563),
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
+      ),
+      prefixIcon: Padding(
+        padding: const EdgeInsets.only(left: 14, right: 10),
+        child: Icon(prefixIcon, size: 22, color: Colors.black87),
+      ),
+      prefixIconConstraints: const BoxConstraints(minWidth: 46, minHeight: 46),
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFF374151), width: 1.2),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFF374151), width: 1.2),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Colors.black, width: 1.8),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.2),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.8),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('Daftar Akun Baru'),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: const Text(
+          'Daftar Akun Baru',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
           onPressed: () {
             authProvider.clearError();
             Navigator.pop(context);
           },
         ),
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Card(
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(32.0),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 410),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 26,
+                  vertical: 34,
+                ),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(
-                        Icons.person_add_rounded,
-                        size: 48,
-                        color: theme.colorScheme.primary,
+                      const Center(
+                        child: Icon(
+                          Icons.person_add_alt_1_rounded,
+                          size: 52,
+                          color: Colors.black,
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                      Text(
+                      const SizedBox(height: 16),
+                      const Text(
                         'Buat Akun WarungStock',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.primary,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.4,
+                          color: Colors.black,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
+                      const SizedBox(height: 6),
+                      const Text(
                         'Kelola inventaris warung Anda dengan mudah',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          color: Color(0xFF4B5563),
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 26),
 
                       if (authProvider.errorMessage != null) ...[
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.errorContainer,
-                            borderRadius: BorderRadius.circular(8),
+                            color: const Color(0xFFFEF2F2),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: const Color(0xFFFECACA),
+                            ),
                           ),
                           child: Row(
                             children: [
-                              Icon(
-                                Icons.error_outline,
-                                color: theme.colorScheme.onErrorContainer,
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                color: Color(0xFFDC2626),
                                 size: 20,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   authProvider.errorMessage!,
-                                  style: TextStyle(
-                                    color: theme.colorScheme.onErrorContainer,
+                                  style: const TextStyle(
+                                    color: Color(0xFF991B1B),
                                     fontSize: 13,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.close, size: 16),
-                                color: theme.colorScheme.onErrorContainer,
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                                color: const Color(0xFF991B1B),
                                 onPressed: () => authProvider.clearError(),
                                 constraints: const BoxConstraints(),
                                 padding: EdgeInsets.zero,
@@ -139,12 +217,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         key: const Key('register_email_field'),
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
                         enabled: !authProvider.isLoading,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          hintText: 'nama@domain.com',
-                          prefixIcon: Icon(Icons.email_outlined),
-                          border: OutlineInputBorder(),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Colors.black,
+                        ),
+                        decoration: _buildInputDecoration(
+                          hintText: 'Email',
+                          prefixIcon: Icons.mail_outline_rounded,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -165,16 +246,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         key: const Key('register_password_field'),
                         controller: _passwordController,
                         obscureText: _obscurePassword,
+                        textInputAction: TextInputAction.next,
                         enabled: !authProvider.isLoading,
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          border: const OutlineInputBorder(),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Colors.black,
+                        ),
+                        decoration: _buildInputDecoration(
+                          hintText: 'Password',
+                          prefixIcon: Icons.lock_outline_rounded,
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
+                              size: 22,
+                              color: Colors.black87,
                             ),
                             onPressed: () {
                               setState(() {
@@ -199,16 +286,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         key: const Key('register_confirm_password_field'),
                         controller: _confirmPasswordController,
                         obscureText: _obscureConfirmPassword,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) {
+                          if (!authProvider.isLoading) {
+                            _handleRegister();
+                          }
+                        },
                         enabled: !authProvider.isLoading,
-                        decoration: InputDecoration(
-                          labelText: 'Konfirmasi Password',
-                          prefixIcon: const Icon(Icons.lock_reset_outlined),
-                          border: const OutlineInputBorder(),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Colors.black,
+                        ),
+                        decoration: _buildInputDecoration(
+                          hintText: 'Konfirmasi Password',
+                          prefixIcon: Icons.lock_reset_rounded,
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscureConfirmPassword
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
+                              size: 22,
+                              color: Colors.black87,
                             ),
                             onPressed: () {
                               setState(() {
@@ -236,9 +334,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ? null
                             : _handleRegister,
                         style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: Colors.black54,
+                          elevation: 0,
+                          minimumSize: const Size.fromHeight(54),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                         child: authProvider.isLoading
@@ -246,33 +348,53 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 height: 20,
                                 width: 20,
                                 child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
                                 ),
                               )
                             : const Text(
                                 'Daftar Sekarang',
                                 style: TextStyle(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 22),
 
                       Wrap(
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Text('Sudah punya akun? '),
+                          const Text(
+                            'Sudah punya akun?  ',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF374151),
+                            ),
+                          ),
                           TextButton(
                             key: const Key('goto_login_button'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.black,
+                              padding: EdgeInsets.zero,
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                             onPressed: authProvider.isLoading
                                 ? null
                                 : () {
                                     authProvider.clearError();
                                     Navigator.pop(context);
                                   },
-                            child: const Text('Masuk'),
+                            child: const Text(
+                              'Masuk',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
                         ],
                       ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/product_model.dart';
 
-/// Kartu tampilan produk katalog DummyJSON.
+/// Kartu tampilan produk katalog DummyJSON dengan animasi Hero pada thumbnail.
 class ProductCard extends StatelessWidget {
   final ProductModel product;
   final ValueChanged<ProductModel>? onProductTap;
@@ -28,48 +28,51 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Thumbnail dengan penanganan loading dan error
+            // Thumbnail dibungkus Hero untuk transisi shared-element ke halaman detail
             Stack(
               children: [
-                Container(
-                  height: 140,
-                  width: double.infinity,
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(
-                    alpha: 0.4,
-                  ),
-                  child: product.thumbnail.isNotEmpty
-                      ? Image.network(
-                          product.thumbnail,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return const Center(
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                Hero(
+                  tag: 'product_hero_${product.id}',
+                  child: Container(
+                    height: 140,
+                    width: double.infinity,
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.4,
+                    ),
+                    child: product.thumbnail.isNotEmpty
+                        ? Image.network(
+                            product.thumbnail,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return const Center(
+                                child: SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) {
-                            return Center(
-                              child: Icon(
-                                Icons.broken_image_outlined,
-                                size: 36,
-                                color: theme.colorScheme.outline,
-                              ),
-                            );
-                          },
-                        )
-                      : Center(
-                          child: Icon(
-                            Icons.image_not_supported_outlined,
-                            size: 36,
-                            color: theme.colorScheme.outline,
+                              );
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              return Center(
+                                child: Icon(
+                                  Icons.broken_image_outlined,
+                                  size: 36,
+                                  color: theme.colorScheme.outline,
+                                ),
+                              );
+                            },
+                          )
+                        : Center(
+                            child: Icon(
+                              Icons.image_not_supported_outlined,
+                              size: 36,
+                              color: theme.colorScheme.outline,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
                 // Badge diskon jika tersedia
                 if (hasDiscount)
@@ -109,7 +112,6 @@ class ProductCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Kategori
                         if (product.category.isNotEmpty)
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -131,8 +133,6 @@ class ProductCard extends StatelessWidget {
                               ),
                             ),
                           ),
-
-                        // Judul produk
                         Text(
                           product.title,
                           maxLines: 2,
@@ -149,7 +149,6 @@ class ProductCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Harga produk
                         Text(
                           'Rp ${product.price.toStringAsFixed(0)}',
                           style: TextStyle(
@@ -159,12 +158,9 @@ class ProductCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-
-                        // Baris rating dan stok
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Rating
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -182,8 +178,6 @@ class ProductCard extends StatelessWidget {
                                 ),
                               ],
                             ),
-
-                            // Stok
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [

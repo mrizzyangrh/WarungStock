@@ -5,7 +5,7 @@ import '../../providers/api_provider.dart';
 import '../../widgets/product_card.dart';
 import 'product_detail_screen.dart';
 
-/// Halaman katalog bahan pangan contoh dari kategori groceries DummyJSON.
+/// Halaman katalog bahan sembako langsung dari kategori groceries DummyJSON REST API.
 class ProductListScreen extends StatefulWidget {
   final ValueChanged<ProductModel>? onProductTap;
 
@@ -19,7 +19,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   void initState() {
     super.initState();
-    // Meminta katalog produk hanya pada saat halaman pertama kali dibuka
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<ApiProvider>().fetchProducts();
@@ -37,9 +36,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
           children: [
             Icon(Icons.inventory_2_outlined),
             SizedBox(width: 8),
-            Text(
-              'Katalog Bahan Sembako',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                'Katalog Bahan Sembako',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -156,7 +159,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Tidak ada produk yang tersedia dari server DummyJSON saat ini.',
+                'Tidak ada produk groceries yang tersedia dari server DummyJSON saat ini.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -175,11 +178,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
       );
     }
 
-    // 4. Loaded State: GridView produk responsif
+    // 4. Loaded State: GridView produk dari DummyJSON Groceries API
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Bar info jumlah produk dan sumber API
         Padding(
           padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
           child: Row(
@@ -197,12 +199,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Sumber: DummyJSON + data contoh lokal',
+                  'Sumber: DummyJSON REST API (Groceries)',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.teal.shade700,
+                    color: const Color(0xFF18181B),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -210,8 +212,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
             ],
           ),
         ),
-
-        // Grid Produk
         Expanded(
           child: GridView.builder(
             key: const Key('product_grid_view'),
@@ -232,9 +232,22 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     (tappedProduct) {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (_) =>
+                        PageRouteBuilder(
+                          transitionDuration: const Duration(milliseconds: 350),
+                          reverseTransitionDuration: const Duration(
+                            milliseconds: 300,
+                          ),
+                          pageBuilder: (_, __, ___) =>
                               ProductDetailScreen(productId: tappedProduct.id),
+                          transitionsBuilder: (_, animation, __, child) {
+                            return FadeTransition(
+                              opacity: CurvedAnimation(
+                                parent: animation,
+                                curve: Curves.easeOut,
+                              ),
+                              child: child,
+                            );
+                          },
                         ),
                       );
                     },

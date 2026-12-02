@@ -159,29 +159,8 @@ void main() {
       final products = await apiService.getProducts();
 
       expect(requestedPath, '/products/category/groceries');
-      expect(products.length, 33);
-      expect(products.where((product) => product.id < 0), hasLength(31));
-      final localProducts = products.where((product) => product.id < 0);
-      expect(
-        localProducts.every(
-          (product) =>
-              product.thumbnail.startsWith('https://') &&
-              product.images.isNotEmpty &&
-              product.images.first.startsWith('https://'),
-        ),
-        isTrue,
-      );
-      expect(products[0].id, 1);
-      expect(products[0].title, 'Kopi Nescafe');
-      expect(products[1].id, 2);
-      expect(products[1].title, 'Beras');
-      final localSugar = await apiService.getProductById(-1003);
-      final localNoodles = await apiService.getProductById(-1005);
-      expect(localSugar.title, 'Gula Pasir 1 kg');
-      expect(localSugar.description, contains('Gambar hanya ilustrasi.'));
-      expect(localSugar.thumbnail, contains('/honey-jar/thumbnail.webp'));
-      expect(localSugar.images, hasLength(1));
-      expect(localNoodles.title, 'Mi Instan Goreng');
+      expect(products.length, 4);
+      expect(products.where((product) => product.id < 0), isEmpty);
     });
 
     test('getProductById berhasil mengambil detail produk', () async {
@@ -324,8 +303,8 @@ void main() {
       expect(provider.state, ApiViewState.loaded);
       expect(provider.isLoaded, isTrue);
       expect(provider.isLoading, isFalse);
-      expect(provider.products.length, 32);
-      expect(provider.products.first.title, 'Susu');
+      expect(provider.products.length, 1);
+      expect(provider.products.first.title, 'Susu Segar');
       expect(provider.errorMessage, isNull);
     });
 
@@ -477,7 +456,7 @@ void main() {
 
         // 1. Muat produk
         await provider.fetchProducts();
-        expect(provider.products.length, 32);
+        expect(provider.products.length, 1);
 
         // 2. Muat detail produk id 10 berhasil
         final detail = await provider.fetchProductDetail(10);
@@ -492,7 +471,7 @@ void main() {
         expect(provider.detailErrorMessage, isNotNull);
 
         // 4. PENTING: Daftar produk sebelumnya tetap utuh tidak terhapus
-        expect(provider.products.length, 32);
+        expect(provider.products.length, 1);
         expect(provider.products.first.title, 'Beras');
       },
     );

@@ -12,7 +12,6 @@ class FirestoreService {
     : _firestore = firestore ?? FirebaseFirestore.instance,
       _auth = auth ?? FirebaseAuth.instance;
 
-  /// Helper untuk mendapatkan UID pengguna aktif.
   String get _currentUserId {
     final user = _auth.currentUser;
     if (user == null || user.uid.isEmpty) {
@@ -25,10 +24,7 @@ class FirestoreService {
     return user.uid;
   }
 
-  /// Referensi CollectionReference untuk `users/{uid}/items`
-  CollectionReference<Map<String, dynamic>> _itemsCollection([
-    String? customUid,
-  ]) {
+  CollectionReference _itemsCollection([String? customUid]) {
     final uid = customUid ?? _currentUserId;
     return _firestore.collection('users').doc(uid).collection('items');
   }
@@ -38,6 +34,10 @@ class FirestoreService {
     required String name,
     required int stock,
     required double price,
+    String category = 'Sembako',
+    String unit = 'unit',
+    int lowStockThreshold = 5,
+    String? photoBase64,
     String? uid,
   }) async {
     try {
@@ -47,6 +47,11 @@ class FirestoreService {
         'name': name.trim(),
         'stock': stock,
         'price': price,
+        'category': category.trim().isEmpty ? 'Sembako' : category.trim(),
+        'unit': unit.trim().isEmpty ? 'unit' : unit.trim(),
+        'lowStockThreshold': lowStockThreshold,
+        if (photoBase64 != null && photoBase64.isNotEmpty)
+          'photoBase64': photoBase64,
         'createdAt': now,
         'updatedAt': now,
       });
@@ -60,17 +65,18 @@ class FirestoreService {
     }
   }
 
-  /// Mendengarkan perubahan data inventaris pengguna aktif secara real-time melalui Stream.
-  /// Catatan: Pengurutan dilakukan di sisi aplikasi untuk menghindari kebutuhan composite index.
+  /// Mendengarkan perubahan data inventaris secara real-time melalui Stream.
+  /// Sorting dilakukan di sisi client (Dart) tanpa `.orderBy()`.
   Stream<List<ItemModel>> getItemsStream([String? customUid]) {
     try {
       final collection = _itemsCollection(customUid);
       return collection.snapshots().map((snapshot) {
         final items = snapshot.docs.map((doc) {
-          return ItemModel.fromMap(doc.data(), doc.id);
+          final raw = doc.data();
+          final data = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
+          return ItemModel.fromMap(data, doc.id);
         }).toList();
 
-        // Pengurutan di sisi client (item terbaru berdasarkan createdAt atau updatedAt descending)
         items.sort((a, b) {
           final timeA =
               a.updatedAt ??
@@ -98,10 +104,11 @@ class FirestoreService {
   Future<ItemModel?> getItemById(String itemId, [String? customUid]) async {
     try {
       final doc = await _itemsCollection(customUid).doc(itemId).get();
-      if (!doc.exists || doc.data() == null) {
+      final raw = doc.data();
+      if (!doc.exists || raw is! Map<String, dynamic>) {
         return null;
       }
-      return ItemModel.fromMap(doc.data()!, doc.id);
+      return ItemModel.fromMap(raw, doc.id);
     } on FirebaseException catch (e) {
       throw Exception('Gagal mengambil data barang: ${e.message ?? e.code}');
     } catch (e) {
@@ -115,16 +122,30 @@ class FirestoreService {
     required String name,
     required int stock,
     required double price,
+    String? category,
+    String? unit,
+    int? lowStockThreshold,
+    String? photoBase64,
+    bool clearPhoto = false,
     String? uid,
   }) async {
     try {
       final collection = _itemsCollection(uid);
-      await collection.doc(itemId).update({
+      final updates = <String, dynamic>{
         'name': name.trim(),
         'stock': stock,
         'price': price,
+        if (category != null && category.trim().isNotEmpty)
+          'category': category.trim(),
+        if (unit != null && unit.trim().isNotEmpty) 'unit': unit.trim(),
+        if (lowStockThreshold != null) 'lowStockThreshold': lowStockThreshold,
+        if (clearPhoto)
+          'photoBase64': FieldValue.delete()
+        else if (photoBase64 != null && photoBase64.isNotEmpty)
+          'photoBase64': photoBase64,
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      };
+      await collection.doc(itemId).update(updates);
     } on FirebaseException catch (e) {
       throw Exception('Gagal memperbarui barang: ${e.message ?? e.code}');
     } catch (e) {

@@ -13,7 +13,6 @@ import 'package:warung_stock/screens/auth/register_screen.dart';
 import 'package:warung_stock/screens/home_screen.dart';
 import 'package:warung_stock/screens/products/product_list_screen.dart';
 
-/// Fake AuthProvider untuk keperluan testing tanpa ketergantungan Firebase sungguhan.
 class FakeAuthProvider extends ChangeNotifier implements AuthProvider {
   User? _fakeUser;
   bool _fakeLoading = false;
@@ -89,7 +88,6 @@ class FakeAuthProvider extends ChangeNotifier implements AuthProvider {
   }
 }
 
-/// Fake ItemProvider untuk keperluan testing inventaris tanpa backend Firestore sungguhan.
 class FakeItemProvider extends ChangeNotifier implements ItemProvider {
   List<ItemModel> _fakeItems = [];
   ItemViewState _fakeState = ItemViewState.initial;
@@ -148,6 +146,10 @@ class FakeItemProvider extends ChangeNotifier implements ItemProvider {
     required String name,
     required int stock,
     required double price,
+    String category = 'Sembako',
+    String unit = 'unit',
+    int lowStockThreshold = 5,
+    String? photoBase64,
   }) async {
     _fakeItems.add(
       ItemModel(
@@ -155,6 +157,10 @@ class FakeItemProvider extends ChangeNotifier implements ItemProvider {
         name: name,
         stock: stock,
         price: price,
+        category: category,
+        unit: unit,
+        lowStockThreshold: lowStockThreshold,
+        photoBase64: photoBase64,
       ),
     );
     _fakeState = ItemViewState.loaded;
@@ -168,14 +174,24 @@ class FakeItemProvider extends ChangeNotifier implements ItemProvider {
     required String name,
     required int stock,
     required double price,
+    String? category,
+    String? unit,
+    int? lowStockThreshold,
+    String? photoBase64,
+    bool clearPhoto = false,
   }) async {
     final index = _fakeItems.indexWhere((it) => it.id == itemId);
     if (index != -1) {
-      _fakeItems[index] = ItemModel(
-        id: itemId,
+      final existing = _fakeItems[index];
+      _fakeItems[index] = existing.copyWith(
         name: name,
         stock: stock,
         price: price,
+        category: category,
+        unit: unit,
+        lowStockThreshold: lowStockThreshold,
+        photoBase64: photoBase64,
+        clearPhoto: clearPhoto,
       );
       notifyListeners();
     }
@@ -268,7 +284,6 @@ void main() {
         );
         expect(find.byType(LoginScreen), findsOneWidget);
 
-        // Ubah status ke terautentikasi
         fakeAuth.setUser(_createMockUser('warung@example.com'));
         await tester.pump();
 
@@ -290,14 +305,12 @@ void main() {
           ),
         );
 
-        // Tekan tombol masuk tanpa mengisi form
         await tester.tap(find.byKey(const Key('login_submit_button')));
         await tester.pump();
 
         expect(find.text('Email tidak boleh kosong'), findsOneWidget);
         expect(find.text('Password tidak boleh kosong'), findsOneWidget);
 
-        // Isi email format salah
         await tester.enterText(
           find.byKey(const Key('login_email_field')),
           'email_salah_format',
@@ -367,18 +380,36 @@ void main() {
 
   group('WarungStock Inventory (Firestore CRUD) Tests', () {
     test('ItemModel fromMap and toMap serialize correctly', () {
-      final map = {'name': 'Gula Pasir 1kg', 'stock': 25, 'price': 17500.0};
+      const samplePhoto =
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      final map = {
+        'name': 'Gula Pasir 1kg',
+        'stock': 25,
+        'price': 17500.0,
+        'category': 'Sembako',
+        'unit': 'kg',
+        'lowStockThreshold': 4,
+        'photoBase64': samplePhoto,
+      };
 
       final item = ItemModel.fromMap(map, 'item_123');
       expect(item.id, 'item_123');
       expect(item.name, 'Gula Pasir 1kg');
       expect(item.stock, 25);
       expect(item.price, 17500.0);
+      expect(item.category, 'Sembako');
+      expect(item.unit, 'kg');
+      expect(item.lowStockThreshold, 4);
+      expect(item.photoBase64, samplePhoto);
 
       final exportedMap = item.toMap();
       expect(exportedMap['name'], 'Gula Pasir 1kg');
       expect(exportedMap['stock'], 25);
       expect(exportedMap['price'], 17500.0);
+      expect(exportedMap['category'], 'Sembako');
+      expect(exportedMap['unit'], 'kg');
+      expect(exportedMap['lowStockThreshold'], 4);
+      expect(exportedMap['photoBase64'], samplePhoto);
     });
 
     testWidgets('HomeScreen menampilkan empty state ketika inventaris kosong', (
@@ -404,78 +435,137 @@ void main() {
       expect(find.byKey(const Key('empty_add_item_button')), findsOneWidget);
     });
 
-    testWidgets('HomeScreen menampilkan daftar barang saat loaded', (
-      WidgetTester tester,
-    ) async {
-      final fakeAuth = FakeAuthProvider(
-        initialUser: _createMockUser('warung@example.com'),
-      );
-      final fakeItem = FakeItemProvider(
-        initialItems: [
-          const ItemModel(
-            id: 'item_1',
-            name: 'Kopi Kapal Api',
-            stock: 50,
-            price: 3500.0,
+    testWidgets(
+      'HomeScreen menampilkan daftar barang dan foto icon saat loaded',
+      (WidgetTester tester) async {
+        const samplePhoto =
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        final fakeAuth = FakeAuthProvider(
+          initialUser: _createMockUser('warung@example.com'),
+        );
+        final fakeItem = FakeItemProvider(
+          initialItems: [
+            const ItemModel(
+              id: 'item_1',
+              name: 'Kopi Kapal Api',
+              stock: 50,
+              price: 3500.0,
+              category: 'Minuman',
+              unit: 'unit',
+              photoBase64: samplePhoto,
+            ),
+            const ItemModel(
+              id: 'item_2',
+              name: 'Minyak Goreng 2L',
+              stock: 12,
+              price: 34000.0,
+              category: 'Sembako',
+              unit: 'botol',
+            ),
+          ],
+          initialState: ItemViewState.loaded,
+        );
+
+        await tester.pumpWidget(
+          createTestableWidget(
+            authProvider: fakeAuth,
+            itemProvider: fakeItem,
+            child: const HomeScreen(),
           ),
-          const ItemModel(
-            id: 'item_2',
-            name: 'Minyak Goreng 2L',
-            stock: 12,
-            price: 34000.0,
+        );
+
+        expect(find.text('Daftar Barang (2)'), findsOneWidget);
+        expect(find.text('Kopi Kapal Api'), findsOneWidget);
+        expect(find.text('Minyak Goreng 2L'), findsOneWidget);
+        expect(find.text('Stok: 50 unit'), findsOneWidget);
+        expect(find.text('Rp 3500'), findsOneWidget);
+        expect(find.byType(Image), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'Dialog tambah barang menampilkan input foto & validasi wajib',
+      (WidgetTester tester) async {
+        final fakeAuth = FakeAuthProvider(
+          initialUser: _createMockUser('warung@example.com'),
+        );
+        final fakeItem = FakeItemProvider(
+          initialItems: [],
+          initialState: ItemViewState.empty,
+        );
+
+        await tester.pumpWidget(
+          createTestableWidget(
+            authProvider: fakeAuth,
+            itemProvider: fakeItem,
+            child: const HomeScreen(),
           ),
-        ],
-        initialState: ItemViewState.loaded,
-      );
+        );
 
-      await tester.pumpWidget(
-        createTestableWidget(
-          authProvider: fakeAuth,
-          itemProvider: fakeItem,
-          child: const HomeScreen(),
-        ),
-      );
+        await tester.ensureVisible(find.byKey(const Key('add_item_fab')));
+        await tester.tap(find.byKey(const Key('add_item_fab')));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Daftar Barang (2)'), findsOneWidget);
-      expect(find.text('Kopi Kapal Api'), findsOneWidget);
-      expect(find.text('Minyak Goreng 2L'), findsOneWidget);
-      expect(find.text('Stok: 50 unit'), findsOneWidget);
-      expect(find.text('Rp 3500'), findsOneWidget);
-    });
+        expect(find.text('Tambah Barang Baru'), findsOneWidget);
+        expect(find.text('Tambah foto barang'), findsOneWidget);
+        expect(
+          find.byKey(const Key('item_photo_picker_button')),
+          findsOneWidget,
+        );
 
-    testWidgets('Dialog tambah barang melakukan validasi input wajib', (
-      WidgetTester tester,
-    ) async {
-      final fakeAuth = FakeAuthProvider(
-        initialUser: _createMockUser('warung@example.com'),
-      );
-      final fakeItem = FakeItemProvider(
-        initialItems: [],
-        initialState: ItemViewState.empty,
-      );
+        await tester.ensureVisible(find.byKey(const Key('item_save_button')));
+        await tester.tap(find.byKey(const Key('item_save_button')));
+        await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        createTestableWidget(
-          authProvider: fakeAuth,
-          itemProvider: fakeItem,
-          child: const HomeScreen(),
-        ),
-      );
+        expect(find.text('Nama barang tidak boleh kosong'), findsOneWidget);
+        expect(find.text('Stok tidak boleh kosong'), findsOneWidget);
+        expect(find.text('Harga tidak boleh kosong'), findsOneWidget);
+      },
+    );
 
-      // Buka dialog tambah barang via FAB
-      await tester.tap(find.byKey(const Key('add_item_fab')));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Navigasi BottomNavigationBar ke Inventaris dan Katalog harga',
+      (WidgetTester tester) async {
+        final fakeAuth = FakeAuthProvider(
+          initialUser: _createMockUser('warung@example.com'),
+        );
+        final fakeItem = FakeItemProvider(
+          initialItems: [
+            const ItemModel(
+              id: 'item_1',
+              name: 'Beras Medium',
+              stock: 8,
+              price: 14700.0,
+              category: 'Sembako',
+              unit: 'kg',
+            ),
+          ],
+          initialState: ItemViewState.loaded,
+        );
 
-      expect(find.text('Tambah Barang Baru'), findsOneWidget);
+        await tester.pumpWidget(
+          createTestableWidget(
+            authProvider: fakeAuth,
+            itemProvider: fakeItem,
+            child: const HomeScreen(),
+          ),
+        );
 
-      // Tekan tombol simpan tanpa isi
-      await tester.tap(find.byKey(const Key('item_save_button')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Inventaris'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Atur jumlah dan harga barang dengan cepat.'),
+          findsOneWidget,
+        );
 
-      expect(find.text('Nama barang tidak boleh kosong'), findsOneWidget);
-      expect(find.text('Stok tidak boleh kosong'), findsOneWidget);
-      expect(find.text('Harga tidak boleh kosong'), findsOneWidget);
-    });
+        await tester.tap(find.text('Katalog harga'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Lihat barang dan harga yang tersimpan di warung Anda.'),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
       'HomeScreen menampilkan akses katalog dan navigasi ke ProductListScreen berhasil',
@@ -500,6 +590,7 @@ void main() {
         expect(find.byKey(const Key('home_catalog_button')), findsOneWidget);
         expect(find.byKey(const Key('appbar_catalog_button')), findsOneWidget);
 
+        await tester.ensureVisible(find.byKey(const Key('home_catalog_button')));
         await tester.tap(find.byKey(const Key('home_catalog_button')));
         await tester.pumpAndSettle();
 
@@ -510,7 +601,6 @@ void main() {
   });
 }
 
-/// Helper untuk membuat mock User minimal untuk UI test.
 User _createMockUser(String email) {
   return _SimpleMockUser(email);
 }

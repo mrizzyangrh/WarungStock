@@ -66,7 +66,6 @@ void main() {
       final provider = ApiProvider(apiService: ApiService(dio: dio));
 
       await tester.pumpWidget(_wrapWithProvider(provider));
-      // Biarkan postFrameCallback fetchProducts dieksekusi
       await tester.pumpAndSettle();
 
       expect(find.text('Katalog Bahan Sembako Kosong'), findsOneWidget);
@@ -76,54 +75,45 @@ void main() {
       );
     });
 
-    testWidgets('Menampilkan daftar produk saat state loaded', (
-      WidgetTester tester,
-    ) async {
-      final dio = _createMockDio(
-        responseData: {
-          'products': [
-            {
-              'id': 1,
-              'title': 'Beras Super 5kg',
-              'category': 'groceries',
-              'price': 68000.0,
-              'discountPercentage': 5.0,
-              'rating': 4.8,
-              'stock': 30,
-              'thumbnail': '',
-            },
-            {
-              'id': 2,
-              'title': 'Gula Pasir 1kg',
-              'category': 'groceries',
-              'price': 17500.0,
-              'discountPercentage': 0.0,
-              'rating': 4.9,
-              'stock': 45,
-              'thumbnail': '',
-            },
-          ],
-        },
-      );
-      final provider = ApiProvider(apiService: ApiService(dio: dio));
+    testWidgets(
+      'Menampilkan minimal 10 daftar produk langsung dari DummyJSON groceries tanpa data lokal',
+      (WidgetTester tester) async {
+        final mockProducts = List.generate(
+          10,
+          (index) => {
+            'id': index + 1,
+            'title': index == 0
+                ? 'Beras Super 5kg'
+                : (index == 1 ? 'Gula Pasir 1kg' : 'Bahan Sembako ${index + 1}'),
+            'category': 'groceries',
+            'price': index == 0 ? 68000.0 : (15000.0 + index * 1000),
+            'discountPercentage': 5.0,
+            'rating': 4.8,
+            'stock': 30 + index,
+            'thumbnail': '',
+          },
+        );
 
-      await tester.pumpWidget(_wrapWithProvider(provider));
-      await tester.pumpAndSettle();
+        final dio = _createMockDio(responseData: {'products': mockProducts});
+        final provider = ApiProvider(apiService: ApiService(dio: dio));
 
-      expect(find.text('Daftar Bahan Sembako (33 barang)'), findsOneWidget);
-      expect(find.text('Beras Super 5kg'), findsOneWidget);
-      expect(find.text('Gula Pasir 1kg'), findsOneWidget);
-      expect(find.text('Rp 68000'), findsAtLeastNWidgets(1));
-      expect(find.text('Rp 17500'), findsAtLeastNWidgets(1));
-      expect(find.byType(ProductCard), findsAtLeastNWidgets(2));
-    });
+        await tester.pumpWidget(_wrapWithProvider(provider));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Daftar Bahan Sembako (10 barang)'), findsOneWidget);
+        expect(find.text('Beras Super 5kg'), findsOneWidget);
+        expect(find.text('Gula Pasir 1kg'), findsOneWidget);
+        expect(find.text('Rp 68000'), findsAtLeastNWidgets(1));
+        expect(find.byType(ProductCard), findsAtLeastNWidgets(2));
+      },
+    );
 
     testWidgets(
       'Menampilkan error card dan tombol Coba Lagi saat request gagal',
       (WidgetTester tester) async {
         final dio = _createMockDio(
           errorToThrow: DioException(
-            requestOptions: RequestOptions(path: '/products'),
+            requestOptions: RequestOptions(path: '/products/category/groceries'),
             type: DioExceptionType.connectionError,
             message: 'Koneksi internet bermasalah',
           ),
@@ -149,7 +139,7 @@ void main() {
             {
               'id': 7,
               'title': 'Kopi Arabika 250g',
-              'category': 'beverages',
+              'category': 'groceries',
               'price': 35000.0,
               'discountPercentage': 10.0,
               'rating': 4.7,

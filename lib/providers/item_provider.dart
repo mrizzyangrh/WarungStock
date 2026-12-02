@@ -28,8 +28,6 @@ class ItemProvider extends ChangeNotifier {
   bool get isEmpty => _state == ItemViewState.empty;
   bool get isLoaded => _state == ItemViewState.loaded;
 
-  /// Memperbarui pengguna aktif dan mengelola siklus subscription Firestore.
-  /// Dipanggil saat inisialisasi atau ketika sesi autentikasi pengguna berubah.
   void updateUser(String? uid) {
     if (_currentUserId == uid) {
       return;
@@ -39,19 +37,16 @@ class ItemProvider extends ChangeNotifier {
     _cancelSubscription();
 
     if (uid == null || uid.isEmpty) {
-      // User logout: bersihkan data inventaris secara aman
       _items = [];
       _state = ItemViewState.initial;
       _errorMessage = null;
       _isActionLoading = false;
       notifyListeners();
     } else {
-      // User baru/login: mulai stream inventaris
       subscribeToItems(uid);
     }
   }
 
-  /// Mulai berlangganan ke getItemsStream() Firestore.
   void subscribeToItems([String? uid]) {
     final targetUid = uid ?? _currentUserId;
     if (targetUid == null || targetUid.isEmpty) {
@@ -92,11 +87,14 @@ class ItemProvider extends ChangeNotifier {
     }
   }
 
-  /// Tambah barang baru ke inventaris Firestore.
   Future<bool> addItem({
     required String name,
     required int stock,
     required double price,
+    String category = 'Sembako',
+    String unit = 'unit',
+    int lowStockThreshold = 5,
+    String? photoBase64,
   }) async {
     _isActionLoading = true;
     _errorMessage = null;
@@ -107,6 +105,10 @@ class ItemProvider extends ChangeNotifier {
         name: name,
         stock: stock,
         price: price,
+        category: category,
+        unit: unit,
+        lowStockThreshold: lowStockThreshold,
+        photoBase64: photoBase64,
         uid: _currentUserId,
       );
       _isActionLoading = false;
@@ -120,12 +122,16 @@ class ItemProvider extends ChangeNotifier {
     }
   }
 
-  /// Perbarui barang yang sudah ada di inventaris Firestore.
   Future<bool> updateItem({
     required String itemId,
     required String name,
     required int stock,
     required double price,
+    String? category,
+    String? unit,
+    int? lowStockThreshold,
+    String? photoBase64,
+    bool clearPhoto = false,
   }) async {
     _isActionLoading = true;
     _errorMessage = null;
@@ -137,6 +143,11 @@ class ItemProvider extends ChangeNotifier {
         name: name,
         stock: stock,
         price: price,
+        category: category,
+        unit: unit,
+        lowStockThreshold: lowStockThreshold,
+        photoBase64: photoBase64,
+        clearPhoto: clearPhoto,
         uid: _currentUserId,
       );
       _isActionLoading = false;
@@ -150,7 +161,6 @@ class ItemProvider extends ChangeNotifier {
     }
   }
 
-  /// Hapus barang dari inventaris Firestore.
   Future<bool> deleteItem(String itemId) async {
     _isActionLoading = true;
     _errorMessage = null;
@@ -169,7 +179,6 @@ class ItemProvider extends ChangeNotifier {
     }
   }
 
-  /// Bersihkan pesan error aktif.
   void clearError() {
     if (_errorMessage != null) {
       _errorMessage = null;

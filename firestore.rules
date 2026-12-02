@@ -13,14 +13,18 @@ service cloud.firestore {
 
     function hasValidItemFields() {
       let data = request.resource.data;
+      // Hanya izinkan field yang memang dipakai oleh dokumen inventaris.
       return data.keys().hasOnly(['name', 'stock', 'price', 'createdAt', 'updatedAt'])
+        // Nama wajib berupa teks yang terisi dan dibatasi panjangnya.
         && data.name is string
         && data.name.trim().size() > 0
         && data.name.size() <= 100
+        // Stok adalah bilangan bulat nonnegatif; harga harus angka positif.
         && data.stock is int
         && data.stock >= 0
         && (data.price is int || data.price is float)
         && data.price > 0
+        // Kedua waktu harus disimpan sebagai timestamp Firestore.
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }

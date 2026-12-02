@@ -36,9 +36,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           children: [
             Icon(Icons.info_outline_rounded),
             SizedBox(width: 8),
-            Text(
-              'Detail Produk',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                'Detail Produk',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -160,13 +164,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Kolom Kiri: Galeri Gambar
                     Expanded(
                       flex: 5,
                       child: _buildImageSection(context, product),
                     ),
                     const SizedBox(width: 32),
-                    // Kolom Kanan: Rincian Produk
                     Expanded(
                       flex: 6,
                       child: _buildInfoSection(context, product),
@@ -186,7 +188,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  /// Bagian galeri gambar produk
+  /// Bagian galeri gambar produk dengan Hero shared-element transition
   Widget _buildImageSection(BuildContext context, ProductModel product) {
     final theme = Theme.of(context);
     final allImages = product.images.isNotEmpty
@@ -201,48 +203,50 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Gambar Utama
-        Card(
-          elevation: 2,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+        Hero(
+          tag: 'product_hero_${product.id}',
+          child: Card(
+            elevation: 2,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+              ),
             ),
-          ),
-          child: Container(
-            height: 320,
-            color: theme.colorScheme.surfaceContainerHighest.withValues(
-              alpha: 0.3,
-            ),
-            child: currentImageUrl.isNotEmpty
-                ? Image.network(
-                    currentImageUrl,
-                    fit: BoxFit.contain,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) {
-                      return Center(
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          size: 48,
-                          color: theme.colorScheme.outline,
-                        ),
-                      );
-                    },
-                  )
-                : Center(
-                    child: Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 48,
-                      color: theme.colorScheme.outline,
+            child: Container(
+              height: 320,
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.3,
+              ),
+              child: currentImageUrl.isNotEmpty
+                  ? Image.network(
+                      currentImageUrl,
+                      fit: BoxFit.contain,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        return Center(
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            size: 48,
+                            color: theme.colorScheme.outline,
+                          ),
+                        );
+                      },
+                    )
+                  : Center(
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        size: 48,
+                        color: theme.colorScheme.outline,
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
 
@@ -298,7 +302,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final theme = Theme.of(context);
     final hasDiscount = product.discountPercentage > 0;
 
-    // Perhitungan harga asli jika diskon tersedia
     final originalPrice = hasDiscount && product.discountPercentage < 100
         ? product.price / (1 - (product.discountPercentage / 100))
         : product.price;
@@ -306,7 +309,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Kategori & Brand
         Row(
           children: [
             if (product.category.isNotEmpty)
@@ -328,19 +330,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             if (product.brand.isNotEmpty) ...[
               const SizedBox(width: 8),
-              Text(
-                'Merek: ${product.brand}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurfaceVariant,
+              Expanded(
+                child: Text(
+                  'Merek: ${product.brand}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
           ],
         ),
         const SizedBox(height: 12),
-
-        // Nama Produk
         Text(
           product.title.isNotEmpty ? product.title : 'Produk Tanpa Nama',
           style: theme.textTheme.headlineSmall?.copyWith(
@@ -349,14 +353,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
         ),
         const SizedBox(height: 12),
-
-        // Rating dan Stok
         Wrap(
           spacing: 16,
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // Rating
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -370,8 +371,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ],
             ),
-
-            // Stok
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -389,26 +388,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ],
             ),
-
-            // Indikator ID Produk
-            Text(
-              'ID: #${product.id}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
-            ),
           ],
         ),
-        const SizedBox(height: 16),
-        const Divider(),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
 
-        // Harga & Diskon
+        // Kartu Harga
         Card(
           elevation: 0,
-          color: theme.colorScheme.surfaceContainerHighest.withValues(
-            alpha: 0.35,
-          ),
+          color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -418,20 +405,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Harga Grosir:',
+                  'Harga Referensi Grosir',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Wrap(
                   spacing: 10,
-                  runSpacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       'Rp ${product.price.toStringAsFixed(0)}',
-                      style: theme.textTheme.headlineMedium?.copyWith(
+                      style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.teal.shade800,
                       ),
@@ -444,7 +430,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.red.shade700,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '-${product.discountPercentage.toStringAsFixed(0)}%',
@@ -487,6 +473,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           style: theme.textTheme.bodyMedium?.copyWith(
             height: 1.6,
             color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'ID: #${product.id}',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.outline,
           ),
         ),
       ],

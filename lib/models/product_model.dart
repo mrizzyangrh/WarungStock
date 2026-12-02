@@ -1,5 +1,6 @@
 /// Model representasi data produk dari REST API DummyJSON.
-/// Endpoint: `https://dummyjson.com/products` dan `https://dummyjson.com/products/{id}`
+/// Endpoint: `https://dummyjson.com/products/category/groceries` dan `https://dummyjson.com/products/{id}`
+/// perubahan nama kategori produk groceries menjadi sembako agar lebih sesuai dengan konteks warung.
 class ProductModel {
   final int id;
   final String title;

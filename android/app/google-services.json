@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "228239172795",
+    "project_id": "warungstock-uts",
+    "storage_bucket": "warungstock-uts.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:228239172795:android:e2e9fa8cae5a0bbaa6f59e",
+        "android_client_info": {
+          "package_name": "com.example.warung_stock"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlnBWf-AYO78dOv58oFCfz1_BMpXkfTXg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:228239172795:android:4fdb008cdd7cb7c9a6f59e",
+        "android_client_info": {
+          "package_name": "com.kelompok1.warungstock"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlnBWf-AYO78dOv58oFCfz1_BMpXkfTXg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
