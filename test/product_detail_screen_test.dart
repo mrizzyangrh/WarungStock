@@ -119,7 +119,7 @@ void main() {
       expect(find.text('GROCERIES'), findsOneWidget);
 
       // Harga, Diskon, Rating, Stok
-      expect(find.text('\$ 7.20'), findsOneWidget);
+      expect(find.text('Rp 7'), findsOneWidget);
       expect(find.text('-10%'), findsOneWidget);
       expect(find.text('4.8 / 5.0'), findsOneWidget);
       expect(find.text('Stok: 35 unit'), findsOneWidget);

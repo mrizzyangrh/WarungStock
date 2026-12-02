@@ -103,7 +103,7 @@ void main() {
         expect(find.text('Daftar Bahan Sembako (10 barang)'), findsOneWidget);
         expect(find.text('Beras Super 5kg'), findsOneWidget);
         expect(find.text('Gula Pasir 1kg'), findsOneWidget);
-        expect(find.text('Rp 68000'), findsAtLeastNWidgets(1));
+        expect(find.text('\$ 68000.00'), findsAtLeastNWidgets(1));
         expect(find.byType(ProductCard), findsAtLeastNWidgets(2));
       },
     );
