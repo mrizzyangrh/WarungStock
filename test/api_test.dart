@@ -6,7 +6,7 @@ import 'package:warung_stock/services/api_service.dart';
 
 void main() {
   group('ProductModel Unit Tests', () {
-    test('fromJson berhasil mem-parsing data lengkap dari DummyJSON', () {
+    test('fromJson berhasil mem-parsing data lengkap dari DummyJSON groceries', () {
       final json = {
         'id': 1,
         'title': 'Beras Premium 5kg',

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../models/product_model.dart';
 import '../../providers/api_provider.dart';
 
-/// Halaman detail produk dari DummyJSON.
+/// Halaman detail produk sembako (groceries) dari DummyJSON.
 class ProductDetailScreen extends StatefulWidget {
   final int productId;
 
@@ -442,7 +442,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         ),
                       ),
                       Text(
-                        'Rp ${originalPrice.toStringAsFixed(0)}',
+                        '\$ ${originalPrice.toStringAsFixed(2)}',
                         style: TextStyle(
                           decoration: TextDecoration.lineThrough,
                           color: theme.colorScheme.outline,
